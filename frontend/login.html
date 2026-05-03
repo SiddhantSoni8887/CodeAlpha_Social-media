@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login – Connectify</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+  <style>
+    body {
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      min-height:100vh;
+      background:var(--bg);
+      overflow:hidden;
+    }
+
+    /* ─ Left brand panel ─ */
+    .login-brand {
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      padding:4rem;
+      background:linear-gradient(145deg, #12103a 0%, #1a1060 50%, #0d0f14 100%);
+      position:relative;
+      overflow:hidden;
+    }
+    .login-brand::before {
+      content:'';
+      position:absolute;
+      width:500px; height:500px;
+      background:radial-gradient(circle, rgba(108,99,255,0.25) 0%, transparent 70%);
+      top:-100px; left:-100px;
+      pointer-events:none;
+    }
+    .login-brand::after {
+      content:'';
+      position:absolute;
+      width:350px; height:350px;
+      background:radial-gradient(circle, rgba(167,139,250,0.15) 0%, transparent 70%);
+      bottom:-60px; right:-60px;
+      pointer-events:none;
+    }
+
+    .brand-logo {
+      font-size:2.8rem; font-weight:800; letter-spacing:-0.04em;
+      background:linear-gradient(135deg,#a78bfa,#6c63ff);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      background-clip:text;
+      margin-bottom:1rem;
+      position:relative; z-index:1;
+    }
+    .brand-tagline {
+      font-size:1.35rem; font-weight:600; color:rgba(255,255,255,0.9);
+      margin-bottom:0.8rem; line-height:1.4; position:relative; z-index:1;
+    }
+    .brand-sub {
+      color:rgba(255,255,255,0.45); font-size:0.95rem;
+      line-height:1.7; max-width:340px; position:relative; z-index:1;
+    }
+
+    .feature-list { margin-top:2.5rem; display:flex; flex-direction:column; gap:14px; position:relative; z-index:1; }
+    .feature-item { display:flex; align-items:center; gap:12px; color:rgba(255,255,255,0.7); font-size:0.92rem; }
+    .feature-item i { color:#a78bfa; font-size:1rem; width:20px; }
+
+    .floating-orbs { position:absolute; inset:0; pointer-events:none; z-index:0; }
+    .orb {
+      position:absolute; border-radius:50%;
+      background:radial-gradient(circle, rgba(108,99,255,0.3), transparent 70%);
+      animation:floatOrb 8s ease-in-out infinite;
+    }
+    .orb:nth-child(1) { width:200px; height:200px; top:20%; right:10%; animation-delay:0s; }
+    .orb:nth-child(2) { width:130px; height:130px; bottom:25%; left:15%; animation-delay:-3s; }
+    .orb:nth-child(3) { width:80px;  height:80px;  top:60%; right:30%; animation-delay:-5s; }
+    @keyframes floatOrb {
+      0%,100% { transform:translateY(0) scale(1); }
+      50%      { transform:translateY(-20px) scale(1.1); }
+    }
+
+    /* ─ Right form panel ─ */
+    .login-panel {
+      display:flex; flex-direction:column;
+      justify-content:center; align-items:center;
+      padding:3rem 2rem;
+      background:var(--surface);
+      position:relative;
+    }
+
+    .auth-card {
+      width:100%; max-width:400px;
+      animation:slideUp 0.45s cubic-bezier(.4,0,.2,1) forwards;
+    }
+    @keyframes slideUp {
+      from { opacity:0; transform:translateY(24px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    .auth-card h2 { font-size:1.8rem; font-weight:800; margin-bottom:0.4rem; }
+    .auth-card p { color:var(--muted); font-size:0.92rem; margin-bottom:2rem; }
+
+    .tab-bar {
+      display:flex; background:var(--surface2);
+      border-radius:10px; padding:4px; gap:4px;
+      margin-bottom:1.8rem;
+    }
+    .tab-bar button {
+      flex:1; padding:9px; border-radius:8px;
+      font-weight:600; font-size:0.9rem; color:var(--muted);
+      background:transparent;
+      transition:all 0.2s;
+    }
+    .tab-bar button.active {
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      color:#fff;
+      box-shadow:0 3px 12px var(--accent-glow);
+    }
+
+    .form-group { display:flex; flex-direction:column; gap:12px; }
+
+    .input-wrap { position:relative; }
+    .input-wrap i {
+      position:absolute; left:14px; top:50%; transform:translateY(-50%);
+      color:var(--muted); font-size:0.9rem; pointer-events:none;
+      transition:color 0.2s;
+    }
+    .input-wrap input {
+      width:100%; padding:13px 14px 13px 40px;
+      border-radius:var(--radius-sm);
+      border:1.5px solid var(--border);
+      background:var(--bg); color:var(--text);
+      font-family:inherit; font-size:0.95rem;
+      transition:border-color 0.2s, box-shadow 0.2s;
+    }
+    .input-wrap input::placeholder { color:var(--muted); }
+    .input-wrap input:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-glow); }
+    .input-wrap input:focus + i,
+    .input-wrap:focus-within i { color:var(--accent); }
+
+    .submit-btn {
+      width:100%; padding:14px;
+      border-radius:var(--radius-sm);
+      font-weight:700; font-size:1rem;
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      color:#fff; border:none; cursor:pointer;
+      box-shadow:0 6px 24px var(--accent-glow);
+      transition:transform 0.18s, box-shadow 0.18s, opacity 0.18s;
+      position:relative; overflow:hidden;
+      margin-top:6px;
+    }
+    .submit-btn:hover { transform:translateY(-2px); box-shadow:0 10px 32px var(--accent-glow); }
+    .submit-btn:active { transform:scale(0.98); }
+    .submit-btn:disabled { opacity:0.6; cursor:not-allowed; transform:none; }
+
+    .submit-btn .spinner {
+      display:none; width:18px; height:18px;
+      border:2.5px solid rgba(255,255,255,0.3);
+      border-top-color:#fff; border-radius:50%;
+      animation:spin 0.7s linear infinite;
+      margin:0 auto;
+    }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .submit-btn.loading .btn-label { display:none; }
+    .submit-btn.loading .spinner { display:block; }
+
+    @media (max-width:768px) {
+      body { grid-template-columns:1fr; }
+      .login-brand { display:none; }
+      .login-panel { padding:2rem 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Left brand panel -->
+  <div class="login-brand">
+    <div class="floating-orbs">
+      <div class="orb"></div>
+      <div class="orb"></div>
+      <div class="orb"></div>
+    </div>
+    <div class="brand-logo">Connectify.</div>
+    <p class="brand-tagline">Where conversations<br>come alive.</p>
+    <p class="brand-sub">Share moments, discover cars, follow enthusiasts, and be part of a community that drives passion.</p>
+    <div class="feature-list">
+      <div class="feature-item"><i class="fa-solid fa-bolt"></i> Real-time posts & notifications</div>
+      <div class="feature-item"><i class="fa-solid fa-car"></i> Curated car photo feed</div>
+      <div class="feature-item"><i class="fa-solid fa-users"></i> Follow your community</div>
+      <div class="feature-item"><i class="fa-solid fa-heart"></i> Like, comment & bookmark</div>
+    </div>
+  </div>
+
+  <!-- Right form panel -->
+  <div class="login-panel">
+    <div class="auth-card">
+      <h2>Welcome back 👋</h2>
+      <p>Sign in to your account or create a new one.</p>
+
+      <div class="tab-bar">
+        <button id="tab-login" class="active" onclick="showLogin()">Sign In</button>
+        <button id="tab-register" onclick="showRegister()">Register</button>
+      </div>
+
+      <!-- Login form -->
+      <div id="login-form-wrap">
+        <form id="login-form" class="form-group">
+          <div class="input-wrap">
+            <input type="email" id="login-email" placeholder="Email address" required>
+            <i class="fa-solid fa-envelope"></i>
+          </div>
+          <div class="input-wrap">
+            <input type="password" id="login-password" placeholder="Password" required>
+            <i class="fa-solid fa-lock"></i>
+          </div>
+          <button type="submit" class="submit-btn" id="login-btn">
+            <span class="btn-label">Sign In</span>
+            <div class="spinner"></div>
+          </button>
+        </form>
+      </div>
+
+      <!-- Register form -->
+      <div id="register-form-wrap" style="display:none;">
+        <form id="register-form" class="form-group">
+          <div class="input-wrap">
+            <input type="text" id="reg-username" placeholder="Username" required>
+            <i class="fa-solid fa-at"></i>
+          </div>
+          <div class="input-wrap">
+            <input type="email" id="reg-email" placeholder="Email address" required>
+            <i class="fa-solid fa-envelope"></i>
+          </div>
+          <div class="input-wrap">
+            <input type="password" id="reg-password" placeholder="Password" required>
+            <i class="fa-solid fa-lock"></i>
+          </div>
+          <button type="submit" class="submit-btn" id="register-btn">
+            <span class="btn-label">Create Account</span>
+            <div class="spinner"></div>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    if (Api.token) window.location.href = 'index.html';
+
+    function showLogin() {
+      document.getElementById('login-form-wrap').style.display = 'block';
+      document.getElementById('register-form-wrap').style.display = 'none';
+      document.getElementById('tab-login').classList.add('active');
+      document.getElementById('tab-register').classList.remove('active');
+      document.querySelector('.auth-card h2').textContent = 'Welcome back 👋';
+      document.querySelector('.auth-card p').textContent = 'Sign in to your account or create a new one.';
+    }
+
+    function showRegister() {
+      document.getElementById('login-form-wrap').style.display = 'none';
+      document.getElementById('register-form-wrap').style.display = 'block';
+      document.getElementById('tab-register').classList.add('active');
+      document.getElementById('tab-login').classList.remove('active');
+      document.querySelector('.auth-card h2').textContent = 'Join Connectify 🚀';
+      document.querySelector('.auth-card p').textContent = 'Create your account and start connecting.';
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('login-btn');
+      btn.classList.add('loading'); btn.disabled = true;
+      try {
+        const res = await Api.login(
+          document.getElementById('login-email').value,
+          document.getElementById('login-password').value
+        );
+        localStorage.setItem('token', res.token);
+        window.location.href = 'index.html';
+      } catch (err) {
+        UI.showNotification(err.message, 'error');
+        btn.classList.remove('loading'); btn.disabled = false;
+      }
+    });
+
+    document.getElementById('register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('register-btn');
+      btn.classList.add('loading'); btn.disabled = true;
+      try {
+        const res = await Api.register(
+          document.getElementById('reg-username').value,
+          document.getElementById('reg-email').value,
+          document.getElementById('reg-password').value
+        );
+        localStorage.setItem('token', res.token);
+        window.location.href = 'index.html';
+      } catch (err) {
+        UI.showNotification(err.message, 'error');
+        btn.classList.remove('loading'); btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connectify – Social</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+  <style>
+    /* ─ Page-level layout tweaks ─ */
+    .view-section { display:none; }
+    .view-section.active { display:block; }
+
+    /* Sidebar version label */
+    .sidebar-version {
+      font-size:0.68rem; color:var(--muted);
+      text-align:center; padding:6px 0 0;
+      opacity:0.5; letter-spacing:0.05em;
+    }
+
+    /* Online dot on avatar */
+    .avatar-wrap { position:relative; display:inline-block; }
+    .online-dot {
+      position:absolute; bottom:1px; right:1px;
+      width:10px; height:10px; border-radius:50%;
+      background:var(--success);
+      border:2px solid var(--surface);
+      box-shadow:0 0 6px rgba(52,211,153,0.7);
+    }
+
+    /* Post composer divider */
+    .composer-divider {
+      height:1px; background:var(--border);
+      margin:0.8rem 0;
+    }
+
+    /* Composer quick actions */
+    .composer-actions {
+      display:flex; gap:6px; align-items:center;
+    }
+    .composer-actions .icon-btn {
+      font-size:1rem; padding:6px 10px;
+    }
+    .composer-actions .post-now-btn {
+      margin-left:auto;
+      padding:7px 18px; font-size:0.85rem;
+    }
+
+    /* Feed tabs */
+    .feed-tabs {
+      display:flex; gap:2px;
+      padding:0 2px 0;
+      border-bottom:1px solid var(--border);
+      margin-bottom:1.2rem;
+    }
+    .feed-tab {
+      padding:8px 16px; font-size:0.88rem;
+      font-weight:600; color:var(--muted);
+      background:transparent; border:none;
+      border-bottom:2px solid transparent;
+      cursor:pointer; transition:all 0.2s;
+      position:relative; top:1px;
+    }
+    .feed-tab.active { color:var(--accent); border-bottom-color:var(--accent); }
+    .feed-tab:hover:not(.active) { color:var(--text); }
+
+    /* Header search bar inline */
+    .header-row {
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+    }
+    .header-search {
+      display:flex; align-items:center; gap:8px;
+      background:var(--surface2); border:1px solid var(--border);
+      border-radius:20px; padding:7px 14px;
+      transition:border-color 0.2s, box-shadow 0.2s;
+    }
+    .header-search:focus-within {
+      border-color:var(--accent);
+      box-shadow:0 0 0 2px var(--accent-glow);
+    }
+    .header-search input {
+      border:none; background:transparent; color:var(--text);
+      font-family:inherit; font-size:0.88rem; width:140px;
+    }
+    .header-search input::placeholder { color:var(--muted); }
+    .header-search input:focus { outline:none; }
+    .header-search i { color:var(--muted); font-size:0.85rem; }
+
+    /* Right sidebar widgets */
+    .sidebar-widget {
+      background:var(--surface2); border:1px solid var(--border);
+      border-radius:var(--radius); padding:1.1rem 1.2rem;
+      margin-bottom:1.2rem;
+    }
+    .sidebar-widget h4 {
+      font-size:0.82rem; font-weight:700;
+      color:var(--muted); text-transform:uppercase;
+      letter-spacing:0.08em; margin-bottom:1rem;
+    }
+
+    /* Trending hashtags */
+    .hashtag-list { display:flex; flex-direction:column; gap:8px; }
+    .hashtag-item {
+      display:flex; justify-content:space-between; align-items:center;
+      padding:6px 0; border-bottom:1px solid var(--border);
+    }
+    .hashtag-item:last-child { border-bottom:none; }
+    .hashtag-item span:first-child { font-weight:600; font-size:0.9rem; color:var(--accent2); }
+    .hashtag-item .hashtag-count { font-size:0.78rem; color:var(--muted); }
+
+    /* Mood labels */
+    .mood-map { 'fire':'🔥','happy':'😊','excited':'🤩','chill':'😎','sad':'😢','angry':'😠' }
+
+    /* Pulse ring on live indicator */
+    .live-ring {
+      display:inline-flex; align-items:center; gap:6px;
+      font-size:0.75rem; color:var(--success); font-weight:600;
+    }
+    .live-ring::before {
+      content:''; width:7px; height:7px; border-radius:50%;
+      background:var(--success); display:inline-block;
+      box-shadow:0 0 0 0 rgba(52,211,153,0.5);
+      animation:livePulse 1.5s infinite;
+    }
+    @keyframes livePulse {
+      0%   { box-shadow:0 0 0 0 rgba(52,211,153,0.5); }
+      70%  { box-shadow:0 0 0 6px rgba(52,211,153,0); }
+      100% { box-shadow:0 0 0 0 rgba(52,211,153,0); }
+    }
+  </style>
+</head>
+<body>
+<div id="app-container">
+
+  <!-- ─ Sidebar ─────────────────────────────────────────── -->
+  <nav class="sidebar">
+    <div class="logo">
+      <h2>Connectify.</h2>
+    </div>
+
+    <ul class="nav-links" id="nav-links">
+      <li class="active" id="nav-home" onclick="navigateTo('home')">
+        <i class="fa-solid fa-house"></i><span>Home</span>
+      </li>
+      <li id="nav-explore" onclick="navigateTo('explore')">
+        <i class="fa-solid fa-compass"></i><span>Explore</span>
+      </li>
+      <li id="nav-cars" onclick="navigateTo('cars')">
+        <i class="fa-solid fa-car"></i><span>Cars 🚗</span>
+      </li>
+      <li id="nav-profile" onclick="navigateTo('profile')">
+        <i class="fa-solid fa-user"></i><span id="nav-username">Profile</span>
+      </li>
+    </ul>
+
+    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+      <i class="fa-solid fa-moon dark-icon"></i>
+      <i class="fa-solid fa-sun light-icon" style="display:none;"></i>
+      <span>Theme</span>
+    </button>
+
+    <button class="primary-btn create-btn" onclick="openCreateModal()">
+      <i class="fa-solid fa-plus"></i><span>New Post</span>
+    </button>
+
+    <div class="user-menu" onclick="logout()">
+      <div class="avatar-wrap">
+        <img src="assets/default.png" class="profile-pic small curr-user-pic" alt="You">
+        <span class="online-dot"></span>
+      </div>
+      <span><i class="fa-solid fa-sign-out-alt"></i> Logout</span>
+    </div>
+  </nav>
+
+  <!-- ─ Main Content ─────────────────────────────────────── -->
+  <main class="main-content">
+
+    <!-- Home Feed -->
+    <div id="view-home" class="view-section active">
+      <div class="header">
+        <div class="header-row">
+          <div>
+            <h2>Home Feed</h2>
+            <div class="subtitle live-ring">Live updates</div>
+          </div>
+          <div class="header-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="search-input" placeholder="Search people…">
+          </div>
+        </div>
+      </div>
+
+      <!-- Inline composer -->
+      <div class="create-post-inline glass" onclick="openCreateModal()">
+        <div class="avatar-wrap">
+          <img src="assets/default.png" class="profile-pic small curr-user-pic" alt="You">
+          <span class="online-dot"></span>
+        </div>
+        <input type="text" placeholder="What's on your mind?" readonly>
+        <button class="primary-btn" style="padding:7px 16px;font-size:0.82rem;pointer-events:none;">
+          <i class="fa-solid fa-pen"></i>
+        </button>
+      </div>
+
+      <div class="feed-tabs">
+        <button class="feed-tab active" onclick="switchFeedTab('following', this)">Following</button>
+        <button class="feed-tab" onclick="switchFeedTab('all', this)">All Posts</button>
+      </div>
+
+      <div id="feed-container" class="feed">
+        <div class="loader"><i class="fa-solid fa-circle-notch fa-spin"></i></div>
+      </div>
+    </div>
+
+    <!-- Explore -->
+    <div id="view-explore" class="view-section">
+      <div class="header">
+        <h2>Explore</h2>
+        <div class="search-bar" style="margin-top:0.8rem;">
+          <i class="fa-solid fa-search"></i>
+          <input type="text" id="explore-search-input" placeholder="Search people…">
+        </div>
+      </div>
+      <div class="explore-content">
+        <div class="trending-section">
+          <h3>🔥 Trending Posts</h3>
+          <div id="trending-container"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cars -->
+    <div id="view-cars" class="view-section">
+      <div class="header">
+        <h2>🚗 Car Feed</h2>
+        <div class="subtitle" style="color:var(--muted);font-size:0.82rem;margin-top:3px;">Latest car photos from the community</div>
+      </div>
+      <div id="car-feed-container" class="car-feed">
+        <div class="loader"><i class="fa-solid fa-circle-notch fa-spin"></i></div>
+      </div>
+    </div>
+
+    <!-- Profile -->
+    <div id="view-profile" class="view-section"></div>
+
+  </main>
+
+  <!-- ─ Right Sidebar ─────────────────────────────────────── -->
+  <aside class="right-sidebar">
+
+    <div class="sidebar-widget">
+      <h4>Suggested for you</h4>
+      <div id="suggestions-container">
+        <div style="text-align:center;color:var(--muted);padding:1rem;font-size:0.85rem;">Loading…</div>
+      </div>
+    </div>
+
+    <div class="sidebar-widget">
+      <h4>🔥 Trending Tags</h4>
+      <div class="hashtag-list">
+        <div class="hashtag-item"><span>#Defender</span><span class="hashtag-count">12 posts</span></div>
+        <div class="hashtag-item"><span>#Fortuner</span><span class="hashtag-count">10 posts</span></div>
+        <div class="hashtag-item"><span>#Ferrari</span><span class="hashtag-count">8 posts</span></div>
+        <div class="hashtag-item"><span>#Lamborghini</span><span class="hashtag-count">7 posts</span></div>
+        <div class="hashtag-item"><span>#Bugatti</span><span class="hashtag-count">5 posts</span></div>
+      </div>
+    </div>
+
+    <div class="sidebar-widget">
+      <h4>About</h4>
+      <p style="font-size:0.82rem;color:var(--muted);line-height:1.6;">
+        Connectify — the social network for car lovers and beyond. 🚀<br><br>
+        <span style="color:var(--accent2);">v2.0</span>
+      </p>
+    </div>
+
+  </aside>
+</div>
+
+<!-- Mobile FAB -->
+<button class="mobile-fab" onclick="openCreateModal()" style="display:none;" id="mobile-fab">
+  <i class="fa-solid fa-plus"></i>
+</button>
+
+<!-- ─ Create Post Modal ───────────────────────────────────── -->
+<div id="create-modal" class="modal-overlay">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <img src="assets/default.png" class="profile-pic small curr-user-pic" alt="You">
+        <div>
+          <strong style="font-size:0.95rem;" id="modal-username">You</strong>
+          <div style="font-size:0.75rem;color:var(--muted);">Posting publicly</div>
+        </div>
+      </div>
+      <button class="close-btn" onclick="closeCreateModal()"><i class="fa-solid fa-times"></i></button>
+    </div>
+
+    <form id="create-post-form">
+      <textarea id="post-content" placeholder="What's happening? Share your story…" rows="4"></textarea>
+
+      <!-- Image preview -->
+      <div id="img-preview-wrap" style="display:none;margin-bottom:10px;position:relative;">
+        <img id="img-preview" src="" style="width:100%;border-radius:10px;max-height:200px;object-fit:cover;">
+        <button type="button" onclick="clearImage()" style="position:absolute;top:6px;right:6px;background:rgba(0,0,0,0.6);color:#fff;border-radius:50%;width:28px;height:28px;font-size:0.8rem;display:flex;align-items:center;justify-content:center;">
+          <i class="fa-solid fa-times"></i>
+        </button>
+      </div>
+
+      <div class="post-options">
+        <div class="mood-selector">
+          <i class="fa-solid fa-face-smile" style="color:var(--accent2);"></i>
+          <select id="post-mood" class="glass-input" style="padding:4px 8px;border-radius:6px;">
+            <option value="">Mood</option>
+            <option value="happy">😊 Happy</option>
+            <option value="sad">😢 Sad</option>
+            <option value="excited">🤩 Excited</option>
+            <option value="chill">😎 Chill</option>
+            <option value="angry">😠 Angry</option>
+            <option value="fire">🔥 Lit</option>
+          </select>
+        </div>
+        <div class="image-upload">
+          <input type="file" id="post-image" accept="image/*" style="display:none;">
+          <button type="button" class="icon-btn" title="Add photo" onclick="document.getElementById('post-image').click()">
+            <i class="fa-solid fa-image"></i>
+          </button>
+          <span id="file-name-display" style="font-size:0.78rem;color:var(--muted);"></span>
+        </div>
+      </div>
+
+      <button type="submit" class="primary-btn full-width" id="post-submit-btn" style="margin-top:0.8rem;">
+        <span class="btn-label"><i class="fa-solid fa-paper-plane"></i> Post</span>
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ─ Edit Profile Modal ─────────────────────────────────── -->
+<div id="edit-profile-modal" class="modal-overlay">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Edit Profile</h3>
+      <button class="close-btn" onclick="closeEditModal()"><i class="fa-solid fa-times"></i></button>
+    </div>
+    <form id="edit-profile-form">
+      <div class="avatar-upload">
+        <img id="edit-avatar-preview" src="assets/default.png" class="profile-pic large">
+        <input type="file" id="edit-profile-pic" accept="image/*" style="display:none;">
+        <button type="button" class="secondary-btn" onclick="document.getElementById('edit-profile-pic').click()">
+          <i class="fa-solid fa-camera"></i> Change Photo
+        </button>
+      </div>
+      <textarea id="edit-bio" placeholder="Write a short bio…" rows="3" class="glass-input" style="margin-top:1rem;resize:none;"></textarea>
+      <button type="submit" class="primary-btn full-width" style="margin-top:1rem;">Save Changes</button>
+    </form>
+  </div>
+</div>
+
+<!-- ─ Dependencies ───────────────────────────────────────── -->
+<script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+<script src="http://localhost:3000/socket.io/socket.io.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+<script>
+  // Image preview on file select
+  document.getElementById('post-image').addEventListener('change', function() {
+    if (this.files && this.files[0]) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        document.getElementById('img-preview').src = e.target.result;
+        document.getElementById('img-preview-wrap').style.display = 'block';
+      };
+      reader.readAsDataURL(this.files[0]);
+      document.getElementById('file-name-display').textContent = this.files[0].name;
+    }
+  });
+  function clearImage() {
+    document.getElementById('post-image').value = '';
+    document.getElementById('img-preview-wrap').style.display = 'none';
+    document.getElementById('file-name-display').textContent = '';
+  }
+
+  // Mobile FAB show/hide
+  if (window.innerWidth <= 768) {
+    document.getElementById('mobile-fab').style.display = 'flex';
+  }
+
+  // Feed tab switcher
+  let feedMode = 'following';
+  function switchFeedTab(mode, btn) {
+    feedMode = mode;
+    document.querySelectorAll('.feed-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    feedPage = 1;
+    document.getElementById('feed-container').innerHTML = '<div class="loader"><i class="fa-solid fa-circle-notch fa-spin"></i></div>';
+    loadFeed();
+  }
+
+  // Explore search wired to same handler
+  document.addEventListener('DOMContentLoaded', () => {
+    const exploreSearch = document.getElementById('explore-search-input');
+    if (exploreSearch) {
+      exploreSearch.addEventListener('input', debounce(e => {
+        document.getElementById('search-input').value = e.target.value;
+        handleSearch(e);
+      }, 500));
+    }
+  });
+
+  // Sync header search with explore
+  document.addEventListener('DOMContentLoaded', () => {
+    const hSearch = document.getElementById('search-input');
+    if (hSearch) {
+      hSearch.addEventListener('input', debounce(e => {
+        if (currentView === 'explore') {
+          handleSearch(e);
+        } else if (e.target.value.trim()) {
+          navigateTo('explore');
+          handleSearch(e);
+        }
+      }, 500));
+    }
+  });
+</script>
+</body>
+</html>
